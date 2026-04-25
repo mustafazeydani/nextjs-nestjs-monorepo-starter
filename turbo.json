@@ -1,0 +1,49 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [
+    ".env",
+    ".env.local",
+    ".env.development",
+    ".env.development.local",
+    ".env.test",
+    ".env.test.local",
+    ".env.production",
+    ".env.production.local",
+    "apps/*/.env",
+    "apps/*/.env.local",
+    "apps/*/.env.development",
+    "apps/*/.env.development.local",
+    "apps/*/.env.test",
+    "apps/*/.env.test.local",
+    "apps/*/.env.production",
+    "apps/*/.env.production.local",
+    "packages/*/.env",
+    "packages/*/.env.local",
+    "packages/*/.env.development",
+    "packages/*/.env.development.local",
+    "packages/*/.env.test",
+    "packages/*/.env.test.local",
+    "packages/*/.env.production",
+    "packages/*/.env.production.local"
+  ],
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "codegen": {
+      "cache": false,
+      "outputs": ["src/generated/**", "src/api/generated/**"]
+    },
+    "check-types": {
+      "dependsOn": ["^build"]
+    },
+    "lint": {},
+    "test": {},
+    "test:e2e": {}
+  }
+}

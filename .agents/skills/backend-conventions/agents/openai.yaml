@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend Conventions"
+  short_description: "Repo NestJS patterns for DTOs, Prisma, SEO, and caching"
+  default_prompt: "Use $backend-conventions to inspect nearby backend modules and apply the repo's established NestJS patterns for schemas, DTOs, controllers, services, caching, SEO, and verification."

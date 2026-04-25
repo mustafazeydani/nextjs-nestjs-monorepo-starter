@@ -1,0 +1,28 @@
+{
+  "name": "@repo/mail-templates",
+  "type": "module",
+  "exports": {
+    "./auth/*": {
+      "default": "./dist/auth/*.js",
+      "types": "./dist/auth/*.d.ts"
+    },
+    "./contact/*": {
+      "default": "./dist/contact/*.js",
+      "types": "./dist/contact/*.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "check-types": "tsc --noEmit",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@react-email/components": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

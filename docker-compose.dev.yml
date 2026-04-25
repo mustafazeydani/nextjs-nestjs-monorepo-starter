@@ -1,0 +1,238 @@
+# Run with:
+# docker compose -f docker-compose.dev.yml up --build --watch
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/docker/development/Dockerfile
+    env_file:
+      - apps/backend/docker/development/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    init: true
+    stop_grace_period: 20s
+    ports:
+      - "3000:3000"
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/backend
+          target: /app/apps/backend
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - docker/
+            - package.json
+        - action: sync
+          path: ./packages/constants
+          target: /app/packages/constants
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - package.json
+        - action: sync
+          path: ./packages/prisma
+          target: /app/packages/prisma
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - package.json
+        - action: sync
+          path: ./packages/queue-config
+          target: /app/packages/queue-config
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - package.json
+        - action: sync
+          path: ./packages/schemas
+          target: /app/packages/schemas
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - package.json
+        - action: rebuild
+          path: ./apps/backend/package.json
+        - action: rebuild
+          path: ./packages/constants/package.json
+        - action: rebuild
+          path: ./packages/prisma/package.json
+        - action: rebuild
+          path: ./packages/queue-config/package.json
+        - action: rebuild
+          path: ./packages/schemas/package.json
+        - action: rebuild
+          path: ./apps/backend/docker/development/.env
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./pnpm-workspace.yaml
+        - action: rebuild
+          path: ./tsconfig.json
+        - action: rebuild
+          path: ./turbo.json
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/docker/development/Dockerfile
+    env_file:
+      - apps/web/docker/development/.env
+    init: true
+    stop_grace_period: 20s
+    ports:
+      - "3001:3001"
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/web
+          target: /app/apps/web
+          ignore:
+            - node_modules/
+            - .next/
+            - .turbo/
+            - docker/
+            - package.json
+        - action: rebuild
+          path: ./apps/web/package.json
+        - action: rebuild
+          path: ./apps/web/docker/development/.env
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./pnpm-workspace.yaml
+        - action: rebuild
+          path: ./tsconfig.json
+        - action: rebuild
+          path: ./turbo.json
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/docker/development/Dockerfile
+    env_file:
+      - apps/worker/docker/development/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    init: true
+    stop_grace_period: 20s
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/worker
+          target: /app/apps/worker
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - docker/
+            - package.json
+        - action: sync
+          path: ./packages/mail-templates
+          target: /app/packages/mail-templates
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - package.json
+        - action: sync
+          path: ./packages/prisma
+          target: /app/packages/prisma
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - package.json
+        - action: sync
+          path: ./packages/queue-config
+          target: /app/packages/queue-config
+          ignore:
+            - node_modules/
+            - dist/
+            - .turbo/
+            - package.json
+        - action: rebuild
+          path: ./apps/worker/package.json
+        - action: rebuild
+          path: ./packages/mail-templates/package.json
+        - action: rebuild
+          path: ./packages/prisma/package.json
+        - action: rebuild
+          path: ./packages/queue-config/package.json
+        - action: rebuild
+          path: ./apps/worker/docker/development/.env
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./pnpm-workspace.yaml
+        - action: rebuild
+          path: ./tsconfig.json
+        - action: rebuild
+          path: ./turbo.json
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reciepts-dev
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+    ports:
+      - "15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reciepts-dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "16379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 5000
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    volumes:
+      - mailpit_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+  mailpit_data:

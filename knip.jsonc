@@ -1,0 +1,74 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "tags": ["-lintignore"],
+  "ignoreFiles": [
+    "**/.turbo/**",
+    "**/coverage/**",
+    "**/dist/**",
+    "**/*.tsbuildinfo"
+  ],
+  "ignoreIssues": {
+    "apps/backend/src/i18n/generated/**": ["files", "exports", "types"],
+    "apps/web/src/api/generated/**": ["files", "exports", "types"],
+    "packages/prisma/src/generated/**": ["files", "exports", "types"],
+    "packages/ui/src/styles/globals.css": ["unresolved"]
+  },
+  "workspaces": {
+    ".": {
+      "entry": ["package.json", "lefthook.json", "turbo.json"],
+      "ignoreDependencies": [
+        // knip don't know that cz-git needs commitizen
+        "commitizen",
+        // invoked through lefthook config
+        "@commitlint/cli"
+      ]
+    },
+    "apps/backend": {
+      "entry": [
+        "src/main.ts",
+        "jest.config.json",
+        "setup-jest.mjs",
+        "test/**/*.ts"
+      ],
+      "project": ["src/**/*.ts", "test/**/*.ts", "*.json", "*.mjs", "*.ts"],
+      "ignoreDependencies": [
+        // pino transport targets are referenced as strings
+        "pino-pretty"
+      ],
+      "ignoreUnresolved": ["^\\.\\./setup-jest\\.mjs$"]
+    },
+    "apps/web": {
+      "entry": [
+        "src/app/**/*.{ts,tsx}",
+        "src/api/mutator/*.ts",
+        "orval.config.ts"
+      ],
+      "project": ["src/**/*.{ts,tsx}", "*.ts", "*.mjs"],
+      "ignoreUnresolved": [
+        "^@/api/generated/",
+        "^\\./\\.next/dev/types/routes\\.d\\.ts$"
+      ]
+    },
+    "packages/prisma": {
+      "ignoreBinaries": ["prisma/seeders/index.ts"]
+    },
+    "packages/schemas": {
+      "ignoreDependencies": [
+        // referenced by tsconfig inheritance, not runtime imports
+        "@repo/typescript-config"
+      ]
+    },
+    "packages/typescript-config": {
+      "ignoreUnresolved": [
+        // the Next TS plugin is provided by consuming Next.js apps
+        "^next$"
+      ]
+    },
+    "packages/ui": {
+      "ignoreDependencies": [
+        // referenced from the exported PostCSS config as a plugin string
+        "@tailwindcss/postcss"
+      ]
+    }
+  }
+}

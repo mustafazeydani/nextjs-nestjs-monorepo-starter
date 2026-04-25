@@ -1,0 +1,13 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      "with": [
+        "@repo/constants#dev",
+        "@repo/prisma#dev",
+        "@repo/queue-config#dev",
+        "@repo/schemas#dev"
+      ]
+    }
+  }
+}

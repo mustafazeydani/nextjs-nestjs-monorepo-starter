@@ -1,0 +1,24 @@
+{
+  "pre-commit": {
+    "parallel": true,
+    "commands": {
+      "check": {
+        "glob": "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}",
+        "exclude": [
+          ".agents/**",
+          ".claude/**",
+          "apps/web/src/api/generated/**"
+        ],
+        "run": "pnpm biome check --write --unsafe --colors=off {staged_files}",
+        "stage_fixed": true
+      }
+    }
+  },
+  "commit-msg": {
+    "commands": {
+      "lint commit message": {
+        "run": "pnpm commitlint --edit \"$1\""
+      }
+    }
+  }
+}

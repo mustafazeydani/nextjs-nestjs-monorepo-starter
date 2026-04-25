@@ -1,0 +1,71 @@
+{
+  "name": "receipts-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "",
+  "author": "",
+  "license": "UNLICENSED",
+  "scripts": {
+    "codegen": "turbo run codegen",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "check-types": "turbo run check-types",
+    "lint": "biome check .",
+    "lint:fix": "biome check . --write --unsafe",
+    "commit": "git cz",
+    "check:case": "pnpm dlx case-police",
+    "check:knip": "cross-env KNIP=true knip",
+    "check": "pnpm check-types && pnpm lint:fix && pnpm check:case && pnpm check:knip",
+    "db:new": "pnpm --filter @repo/prisma run prisma:new",
+    "db:pull": "pnpm --filter @repo/prisma run prisma:pull",
+    "db:push": "pnpm --filter @repo/prisma run prisma:push",
+    "db:migrate": "pnpm --filter @repo/prisma run prisma:migrate",
+    "db:deploy": "pnpm --filter @repo/prisma run prisma:deploy",
+    "db:generate": "pnpm --filter @repo/prisma run prisma:generate",
+    "db:reset": "pnpm --filter @repo/prisma run prisma:reset",
+    "db:seed": "pnpm --filter @repo/prisma run prisma:seed",
+    "db:studio": "pnpm --filter @repo/prisma run prisma:studio",
+    "orval": "pnpm --filter web run orval",
+    "shadcn:add": "pnpm dlx shadcn@latest add -c apps/web"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
+    "@repo/typescript-config": "workspace:*",
+    "commitizen": "catalog:",
+    "cross-env": "catalog:",
+    "cz-git": "catalog:",
+    "knip": "catalog:",
+    "lefthook": "catalog:",
+    "prisma": "catalog:",
+    "turbo": "catalog:"
+  },
+  "config": {
+    "commitizen": {
+      "path": "node_modules/cz-git",
+      "useEmoji": true
+    }
+  },
+  "packageManager": "pnpm@10.16.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@swc/core",
+      "sharp",
+      "msgpackr-extract",
+      "lefthook",
+      "@nestjs/core",
+      "unrs-resolver",
+      "@prisma/engines",
+      "esbuild",
+      "prisma",
+      "prisma-zod-generator"
+    ]
+  }
+}

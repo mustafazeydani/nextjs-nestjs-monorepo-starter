@@ -1,0 +1,51 @@
+{
+  "name": "@repo/prisma",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "default": "./dist/types.js"
+    }
+  },
+  "scripts": {
+    "codegen": "prisma generate",
+    "build": "pnpm codegen && tsup",
+    "check-types": "pnpm codegen && tsc --noEmit",
+    "dev": "pnpm codegen && tsup --watch",
+    "prisma:new": "prisma migrate dev && prisma generate",
+    "prisma:pull": "prisma db pull && prisma generate",
+    "prisma:push": "prisma db push && prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy && prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:reset": "prisma migrate reset --force && prisma generate",
+    "prisma:seed": "tsx prisma/seeders/index.ts",
+    "prisma:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
+    "dotenv": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/pg": "catalog:",
+    "prisma-zod-generator": "catalog:",
+    "tsx": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "mode": "custom",
+  "useMultipleFiles": false,
+  "jsonSchemaCompatible": true,
+  "singleFileName": "schemas.ts",
+  "pureModels": true,
+  "variants": {
+    "pure": { "enabled": true },
+    "input": { "enabled": false },
+    "result": { "enabled": false }
+  },
+  "emit": { "objects": false, "crud": false, "variants": false }
+}
