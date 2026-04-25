@@ -32,20 +32,16 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 FROM build-base AS builder
 
-ARG DATABASE_URL=postgresql://postgres:postgres@db.example.com:5432/reciepts-system
-ARG APP_ENCRYPTION_KEY=replace-with-at-least-16-characters
-
 ENV NODE_ENV=production
-ENV DATABASE_URL=$DATABASE_URL
-ENV APP_ENCRYPTION_KEY=$APP_ENCRYPTION_KEY
 
 COPY --from=deps /app/ .
 COPY --from=prune /app/out/full/ .
+COPY apps/worker/docker/production/.env /tmp/worker-build.env
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile
 
-RUN pnpm turbo run build --filter=worker...
+RUN bash -lc 'set -a; source <(tr -d "\r" < /tmp/worker-build.env); set +a; pnpm db:generate && pnpm turbo build --filter=worker...'
 
 
 FROM node:${NODE_VERSION}-alpine AS runner
@@ -99,7 +95,6 @@ COPY --from=builder --chown=worker:nodejs /app/packages/mail-templates/dist ./pa
 COPY --from=builder --chown=worker:nodejs /app/packages/prisma/dist/index.js ./packages/prisma/dist/index.js
 COPY --from=builder --chown=worker:nodejs /app/packages/prisma/dist/types.js ./packages/prisma/dist/types.js
 COPY --from=builder --chown=worker:nodejs /app/packages/queue-config/dist ./packages/queue-config/dist
-COPY apps/worker/docker/production/.env ./apps/worker/.env.production
 
 USER worker
 

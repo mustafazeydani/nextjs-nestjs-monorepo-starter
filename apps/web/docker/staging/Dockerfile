@@ -43,7 +43,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile
 
 RUN --mount=type=cache,target=/app/apps/web/.next/cache \
-    pnpm turbo run build --filter=web...
+    pnpm turbo build --filter=web...
 
 
 FROM node:${NODE_VERSION}-alpine AS runner-base
@@ -62,7 +62,6 @@ FROM runner-base AS runtime-prep
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
-COPY apps/web/docker/staging/.env ./apps/web/.env.production
 
 RUN rm -rf \
   /app/node_modules/.pnpm/typescript@* \

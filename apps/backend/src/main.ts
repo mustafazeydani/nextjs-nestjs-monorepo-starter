@@ -16,20 +16,6 @@ import type { Environment } from "./constants/app.constants";
 import { consoleLoggingConfig } from "./tools/logger/logger-factory";
 import setupSwagger from "./tools/swagger/swagger.setup";
 
-function registerMultipartContentParser(app: NestFastifyApplication) {
-  const fastify = app.getHttpAdapter().getInstance();
-
-  // fastify-multer still registers bare "multipart", which Fastify 5 rejects.
-  if (!fastify.hasContentTypeParser("multipart/form-data")) {
-    fastify.addContentTypeParser(
-      "multipart/form-data",
-      (_request, _payload, done) => {
-        done(null);
-      },
-    );
-  }
-}
-
 async function bootstrap() {
   type FastifyAdapterOptions = Extract<
     ConstructorParameters<typeof FastifyAdapter>[0],
@@ -70,7 +56,6 @@ async function bootstrap() {
       infer: true,
     }) as string,
   });
-  registerMultipartContentParser(app);
 
   app.setGlobalPrefix("api");
 

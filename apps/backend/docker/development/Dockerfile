@@ -33,7 +33,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 COPY . .
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm turbo run build --filter=backend...
+    bash -lc 'set -a; source <(tr -d "\r" < apps/backend/docker/development/.env); set +a; pnpm turbo run build --filter=backend...'
 
 EXPOSE 3000
 

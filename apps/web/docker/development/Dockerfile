@@ -31,7 +31,6 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
 COPY . .
-COPY apps/web/docker/development/.env apps/web/.env.development
 
 EXPOSE 3001
 

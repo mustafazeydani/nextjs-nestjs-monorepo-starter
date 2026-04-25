@@ -33,6 +33,6 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 COPY . .
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm turbo run build --filter=worker...
+    bash -lc 'set -a; source <(tr -d "\r" < apps/worker/docker/development/.env); set +a; pnpm turbo run build --filter=worker...'
 
 CMD ["bash", "apps/worker/docker/development/start.sh"]

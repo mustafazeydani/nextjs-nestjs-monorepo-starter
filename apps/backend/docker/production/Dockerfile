@@ -32,20 +32,16 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 FROM build-base AS builder
 
-ARG DATABASE_URL=postgresql://postgres:postgres@db.example.com:5432/reciepts-system
-ARG APP_ENCRYPTION_KEY=replace-with-at-least-16-characters
-
 ENV NODE_ENV=production
-ENV DATABASE_URL=$DATABASE_URL
-ENV APP_ENCRYPTION_KEY=$APP_ENCRYPTION_KEY
 
 COPY --from=deps /app/ .
 COPY --from=prune /app/out/full/ .
+COPY apps/backend/docker/production/.env /tmp/backend-build.env
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile
 
-RUN pnpm turbo run build --filter=backend...
+RUN bash -lc 'set -a; source <(tr -d "\r" < /tmp/backend-build.env); set +a; pnpm turbo build --filter=backend...'
 
 
 FROM node:${NODE_VERSION}-alpine AS runner-base
@@ -104,7 +100,6 @@ COPY --from=builder --chown=backend:nodejs /app/packages/queue-config/dist ./pac
 COPY --from=builder --chown=backend:nodejs /app/packages/schemas/dist ./packages/schemas/dist
 COPY --from=builder --chown=backend:nodejs /app/packages/prisma/dist/index.js ./packages/prisma/dist/index.js
 COPY --from=builder --chown=backend:nodejs /app/packages/prisma/dist/types.js ./packages/prisma/dist/types.js
-COPY apps/backend/docker/production/.env ./apps/backend/.env.production
 
 
 FROM runner-base AS runner
